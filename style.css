@@ -206,10 +206,12 @@ section > p, .tree-container, .scratch-container, .bingo-grid, .holiday-bingo, .
 
 .tree-container {
     position: relative;
-    width: 300px;
-    height: 350px;
+    width: min(340px, 100%);
+    aspect-ratio: 1 / 1;
     margin: 0 auto;
-    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,10 90,90 10,90" fill="none" stroke="%23ffcc00" stroke-width="2" filter="url(%23glow)"/><polygon points="50,30 80,85 20,85" fill="none" stroke="%23ff8c00" stroke-width="2"/><polygon points="50,50 70,80 30,80" fill="none" stroke="%23d97736" stroke-width="2"/><defs><filter id="glow"><feGaussianBlur stdDeviation="2" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>');
+    /* Квадратный контейнер: координаты SVG (вершина 50,10 / основание 10..90,90)
+       точно совпадают с процентами позиционирования шаров. */
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,10 90,90 10,90" fill="%23ffcc00" fill-opacity="0.06" stroke="%23ffcc00" stroke-width="2" filter="url(%23glow)"/><polygon points="50,30 80,85 20,85" fill="none" stroke="%23ff8c00" stroke-width="2"/><polygon points="50,50 70,80 30,80" fill="none" stroke="%23d97736" stroke-width="2"/><defs><filter id="glow"><feGaussianBlur stdDeviation="2" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center bottom;
@@ -218,8 +220,10 @@ section > p, .tree-container, .scratch-container, .bingo-grid, .holiday-bingo, .
 /* --- ИСПРАВЛЕНО: Правильные стили для шаров --- */
 .ornament {
     position: absolute;
-    width: 30px;
-    height: 30px;
+    width: 9%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    box-sizing: border-box;
     background-color: var(--bg-dark);
     border-radius: 50%;
     cursor: pointer;
@@ -227,6 +231,7 @@ section > p, .tree-container, .scratch-container, .bingo-grid, .holiday-bingo, .
     align-items: center;
     justify-content: center;
     font-weight: bold;
+    font-size: 1.1em;
     color: var(--neon-gold);
     box-shadow: var(--glow-gold);
     transition: transform 0.2s, box-shadow 0.2s;
@@ -235,7 +240,7 @@ section > p, .tree-container, .scratch-container, .bingo-grid, .holiday-bingo, .
     font-family: sans-serif;
 }
 .ornament:hover { 
-    transform: scale(1.2); 
+    transform: scale(1.2) !important;
     box-shadow: 0 0 20px var(--neon-gold), 0 0 40px var(--neon-amber);
     background-color: var(--neon-gold);
     color: var(--bg-dark);
@@ -758,11 +763,12 @@ button:focus-visible, .btn:focus-visible, .bingo-cell:focus-visible, .holiday-it
     .tilt-card > * { transform: translateZ(20px); }
 }
 
-/* Защита: шары на ёлке не должны плющиться от 3D-наклона */
-.tilt-card .ornament,
-.ornament {
+/* Защита: шары на ёлке не должны плющиться от 3D-наклона секции */
+.ornament,
+.tilt-card .ornament {
     transform: none !important; /* Сбрасываем 3D-трансформацию */
 }
+.ornament:hover,
 .tilt-card .ornament:hover {
     transform: scale(1.2) !important; /* Возвращаем эффект увеличения при наведении */
 }
@@ -792,6 +798,12 @@ h2 {
 }
 
 .ripple-host { position: relative; overflow: hidden; }
+
+/* Класс ripple-host добавляется всем кликабельным элементам, но шары
+   обязаны оставаться абсолютными внутри ёлки (иначе они текут вниз
+   и оказываются вне контура). Правило ниже перебивает .ripple-host. */
+.tree-container .ornament.ripple-host { position: absolute; }
+
 .ripple {
     position: absolute; border-radius: 50%; transform: scale(0); animation: rippleAnim 0.6s ease-out;
     background: radial-gradient(circle, rgba(255, 230, 150, 0.55), rgba(255, 204, 0, 0.15));
